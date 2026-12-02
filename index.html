@@ -181,9 +181,9 @@
 
     <!-- HEADER / NAVIGATION -->
     <header class="fixed top-4 inset-x-0 z-50 flex justify-center px-4">
-        <nav class="nav-pill px-5 py-3 rounded-full flex items-center justify-between w-full max-w-5xl transition-all" aria-label="Primary Navigation">
+        <nav class="nav-pill px-6 py-3 rounded-full flex items-center justify-between gap-6 w-full max-w-5xl transition-all" aria-label="Primary Navigation">
             <!-- Brand Logo & Name -->
-            <a href="#top" class="flex items-center gap-3 group">
+            <a href="#top" class="flex items-center gap-3 group shrink-0">
                 <svg class="w-8 h-8 transition-transform group-hover:scale-105" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                     <rect x="2" y="2" width="96" height="96" rx="22" fill="#ffffff"/>
                     <g stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
@@ -242,41 +242,34 @@
             </a>
 
             <!-- Desktop Menu Links -->
-            <div class="hidden md:flex items-center gap-8 text-sm font-semibold tracking-wide">
-                <a href="#top" class="text-gray-300 hover:text-gold transition-colors">HOME</a>
-                <a href="#services" class="text-gray-300 hover:text-gold transition-colors">SERVICES</a>
-                <a href="https://jobs.gotalent.agency/" class="text-gray-300 hover:text-gold transition-colors">OPEN ROLES</a>
-                <a href="#why-us" class="text-gray-300 hover:text-gold transition-colors">WHY US</a>
-                <a href="#testimonials" class="text-gray-300 hover:text-gold transition-colors">TESTIMONIALS</a>
-                <a href="#contact" class="text-gray-300 hover:text-gold transition-colors">CONTACT</a>
+            <div class="hidden md:flex items-center gap-6 lg:gap-8 text-xs lg:text-sm font-semibold tracking-wide">
+                <a href="#top" class="text-gray-300 hover:text-gold transition-colors whitespace-nowrap">HOME</a>
+                <a href="#services" class="text-gray-300 hover:text-gold transition-colors whitespace-nowrap">SERVICES</a>
+                <a href="#why-us" class="text-gray-300 hover:text-gold transition-colors whitespace-nowrap">WHY US</a>
+                <a href="#testimonials" class="text-gray-300 hover:text-gold transition-colors whitespace-nowrap">TESTIMONIALS</a>
+                <a href="#contact" class="text-gray-300 hover:text-gold transition-colors whitespace-nowrap">CONTACT</a>
+                <a href="https://jobs.gotalent.agency/" class="text-gray-300 hover:text-gold transition-colors whitespace-nowrap">OPEN ROLES</a>
+                <a href="https://cv.gotalent.agency/" class="text-gray-300 hover:text-gold transition-colors whitespace-nowrap">BUILD CV</a>
             </div>
 
-            <!-- CTA & Mobile Toggle Button -->
-            <div class="flex items-center gap-3">
-                <a href="https://cal.com/alex-sheshnev/bdm" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-full text-xs font-bold bg-gold text-black hover:bg-gold-hover transition-all shadow-md hover:shadow-gold/20">
-                    Book Call
-                </a>
-
-                <button id="mobile-menu-toggle" type="button" aria-label="Toggle Navigation Menu" aria-expanded="false" class="md:hidden text-gray-300 hover:text-white p-1 focus:outline-none">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path id="hamburger-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                        <path id="close-icon" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
-            </div>
+            <!-- Mobile Toggle Button -->
+            <button id="mobile-menu-toggle" type="button" aria-label="Toggle Navigation Menu" aria-expanded="false" class="md:hidden text-gray-300 hover:text-white p-1 focus:outline-none shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path id="hamburger-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    <path id="close-icon" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
         </nav>
 
         <!-- Mobile Dropdown Menu -->
-        <div id="mobile-menu" class="hidden md:hidden absolute top-16 inset-x-4 max-w-md mx-auto nav-pill rounded-2xl p-6 flex flex-col gap-4 text-center border border-gray-800 shadow-2xl">
-            <a href="#top" class="mobile-link text-gray-200 hover:text-gold font-medium py-1">HOME</a>
-            <a href="#services" class="mobile-link text-gray-200 hover:text-gold font-medium py-1">SERVICES</a>
-            <a href="#why-us" class="mobile-link text-gray-200 hover:text-gold font-medium py-1">WHY US</a>
-            <a href="https://jobs.gotalent.agency/" class="mobile-link text-gray-200 hover:text-gold font-medium py-1">OPEN ROLES</a>
-            <a href="#testimonials" class="mobile-link text-gray-200 hover:text-gold font-medium py-1">TESTIMONIALS</a>
-            <a href="#contact" class="mobile-link text-gray-200 hover:text-gold font-medium py-1">CONTACT</a>
-            <a href="https://cal.com/alex-sheshnev/bdm" target="_blank" rel="noopener noreferrer" class="w-full py-3 rounded-xl bg-gold text-black font-bold text-sm shadow-lg mt-2">
-                Book a Call
-            </a>
+        <div id="mobile-menu" class="hidden md:hidden absolute top-16 inset-x-4 max-w-md mx-auto nav-pill rounded-2xl p-6 flex flex-col gap-4 text-center border border-dark-600 shadow-2xl">
+            <a href="#top" class="mobile-link text-gray-200 hover:text-gold font-medium py-1 transition-colors">HOME</a>
+            <a href="#services" class="mobile-link text-gray-200 hover:text-gold font-medium py-1 transition-colors">SERVICES</a>
+            <a href="#why-us" class="mobile-link text-gray-200 hover:text-gold font-medium py-1 transition-colors">WHY US</a>
+            <a href="#testimonials" class="mobile-link text-gray-200 hover:text-gold font-medium py-1 transition-colors">TESTIMONIALS</a>
+            <a href="#contact" class="mobile-link text-gray-200 hover:text-gold font-medium py-1 transition-colors">CONTACT</a>
+            <a href="https://jobs.gotalent.agency/" class="mobile-link text-gray-200 hover:text-gold font-medium py-1 transition-colors">OPEN ROLES</a>
+            <a href="https://cv.gotalent.agency/" class="mobile-link text-gray-200 hover:text-gold font-medium py-1 transition-colors">BUILD CV</a>
         </div>
     </header>
 

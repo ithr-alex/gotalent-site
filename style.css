@@ -23,7 +23,7 @@ body {
     border: 1px solid rgba(255, 255, 255, 0.08);
     background-image:
         linear-gradient(180deg, rgba(10, 10, 10, 0.58) 0%, rgba(10, 10, 10, 0.22) 48%, rgba(8, 8, 8, 0.78) 100%),
-        url('hero-bg.jpg'),
+        url('hero-bg.webp'),
         radial-gradient(ellipse at 50% 62%, rgba(214, 92, 34, 0.42) 0%, rgba(120, 46, 18, 0.26) 35%, rgba(14, 14, 14, 0.94) 78%);
     background-size: cover;
     background-position: center 55%;

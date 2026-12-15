@@ -42,8 +42,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalDismiss = document.getElementById('modalDismiss');
     const serviceTriggers = document.querySelectorAll('.service-modal-trigger');
     const servicePanes = document.querySelectorAll('.service-detail-pane');
+    let modalOpenTimer = null;
+    let modalCloseTimer = null;
+    let lastFocusedTrigger = null;
 
-    function openModal(serviceKey, customTitle) {
+    function setBackgroundInert(isInert) {
+        document.querySelectorAll('body > header, body > main, body > footer').forEach((el) => {
+            el.inert = isInert;
+        });
+    }
+
+    function getModalFocusable() {
+        if (!modal) return [];
+        const candidates = modal.querySelectorAll(
+            'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        return Array.from(candidates).filter((el) => !el.closest('.hidden'));
+    }
+
+    function openModal(serviceKey, customTitle, triggerEl) {
+        if (!modal || !modalContainer) return;
+
         let found = false;
         servicePanes.forEach((pane) => {
             const isMatch = pane.getAttribute('data-service-pane') === serviceKey;
@@ -53,24 +72,54 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!found) return;
 
-        modalTitle.textContent = customTitle || 'Service Overview';
+        clearTimeout(modalOpenTimer);
+        clearTimeout(modalCloseTimer);
+        modalOpenTimer = null;
+        modalCloseTimer = null;
+
+        lastFocusedTrigger = triggerEl || document.activeElement;
+
+        if (modalTitle) modalTitle.textContent = customTitle || 'Service Overview';
         modal.classList.remove('hidden');
         modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        setBackgroundInert(true);
 
-        setTimeout(() => {
+        const focusables = getModalFocusable();
+        const initialFocus = modalClose || focusables[0];
+        if (initialFocus && typeof initialFocus.focus === 'function') {
+            initialFocus.focus();
+        }
+
+        modalOpenTimer = setTimeout(() => {
+            modalOpenTimer = null;
             modalContainer.classList.remove('scale-95', 'opacity-0');
             modalContainer.classList.add('scale-100', 'opacity-100');
         }, 10);
-        document.body.style.overflow = 'hidden';
     }
 
     function closeModal() {
+        if (!modal || !modalContainer || modal.classList.contains('hidden')) return;
+
+        clearTimeout(modalOpenTimer);
+        clearTimeout(modalCloseTimer);
+        modalOpenTimer = null;
+        modalCloseTimer = null;
+
         modalContainer.classList.remove('scale-100', 'opacity-100');
         modalContainer.classList.add('scale-95', 'opacity-0');
-        setTimeout(() => {
+
+        modalCloseTimer = setTimeout(() => {
+            modalCloseTimer = null;
             modal.classList.add('hidden');
             modal.setAttribute('aria-hidden', 'true');
             document.body.style.overflow = '';
+            setBackgroundInert(false);
+
+            if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === 'function') {
+                lastFocusedTrigger.focus();
+            }
+            lastFocusedTrigger = null;
         }, 200);
     }
 
@@ -78,7 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.addEventListener('click', (e) => {
             const key = e.currentTarget.getAttribute('data-service');
             const title = e.currentTarget.getAttribute('data-service-title');
-            openModal(key, title);
+            openModal(key, title, e.currentTarget);
         });
     });
 
@@ -92,8 +141,32 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+        if (!modal || modal.classList.contains('hidden')) return;
+
+        if (e.key === 'Escape') {
             closeModal();
+            return;
+        }
+
+        if (e.key === 'Tab') {
+            const focusables = getModalFocusable();
+            if (focusables.length === 0) {
+                e.preventDefault();
+                return;
+            }
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            const active = document.activeElement;
+
+            if (e.shiftKey) {
+                if (active === first || !focusables.includes(active)) {
+                    e.preventDefault();
+                    last.focus();
+                }
+            } else if (active === last || !focusables.includes(active)) {
+                e.preventDefault();
+                first.focus();
+            }
         }
     });
 

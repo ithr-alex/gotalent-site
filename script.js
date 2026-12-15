@@ -6,18 +6,29 @@ document.addEventListener('DOMContentLoaded', () => {
     const closeIcon = document.getElementById('close-icon');
     const mobileLinks = document.querySelectorAll('.mobile-link');
 
+    function closeMobileMenu(restoreFocus) {
+        if (!mobileMenu || mobileMenu.classList.contains('hidden')) return;
+        mobileMenu.classList.add('hidden');
+        if (hamburgerIcon) hamburgerIcon.classList.remove('hidden');
+        if (closeIcon) closeIcon.classList.add('hidden');
+        if (mobileMenuBtn) {
+            mobileMenuBtn.setAttribute('aria-expanded', 'false');
+            if (restoreFocus && typeof mobileMenuBtn.focus === 'function') {
+                mobileMenuBtn.focus();
+            }
+        }
+    }
+
     function toggleMobileMenu() {
+        if (!mobileMenu) return;
         const isClosed = mobileMenu.classList.contains('hidden');
         if (isClosed) {
             mobileMenu.classList.remove('hidden');
-            hamburgerIcon.classList.add('hidden');
-            closeIcon.classList.remove('hidden');
-            mobileMenuBtn.setAttribute('aria-expanded', 'true');
+            if (hamburgerIcon) hamburgerIcon.classList.add('hidden');
+            if (closeIcon) closeIcon.classList.remove('hidden');
+            if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'true');
         } else {
-            mobileMenu.classList.add('hidden');
-            hamburgerIcon.classList.remove('hidden');
-            closeIcon.classList.add('hidden');
-            mobileMenuBtn.setAttribute('aria-expanded', 'false');
+            closeMobileMenu(false);
         }
     }
 
@@ -26,12 +37,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     mobileLinks.forEach((link) => {
-        link.addEventListener('click', () => {
-            mobileMenu.classList.add('hidden');
-            hamburgerIcon.classList.remove('hidden');
-            closeIcon.classList.add('hidden');
-            if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'false');
-        });
+        link.addEventListener('click', () => closeMobileMenu(false));
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!mobileMenu || mobileMenu.classList.contains('hidden')) return;
+        const target = e.target;
+        const insideMenu = mobileMenu.contains(target);
+        const insideBtn = mobileMenuBtn && mobileMenuBtn.contains(target);
+        if (!insideMenu && !insideBtn) {
+            closeMobileMenu(false);
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && mobileMenu && !mobileMenu.classList.contains('hidden')) {
+            closeMobileMenu(true);
+        }
     });
 
     /* --- 2. SERVICE DETAILS MODAL (SEO-Crawlable HTML Panes) --- */
@@ -181,6 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const zoomOutBtn = document.getElementById('map-zoom-out');
     const fullscreenBtn = document.getElementById('map-fullscreen');
     const mapParent = document.getElementById('map-parent');
+    const mapHqBadge = document.getElementById('map-hq-badge');
 
     let scale = 1;
     let translateX = 0;
@@ -189,28 +212,54 @@ document.addEventListener('DOMContentLoaded', () => {
     let startX = 0;
     let startY = 0;
 
+    function clampPan() {
+        const maxX = 350 * scale;
+        const maxY = 220 * scale;
+        translateX = Math.max(-maxX, Math.min(maxX, translateX));
+        translateY = Math.max(-maxY, Math.min(maxY, translateY));
+    }
+
     function updateMapTransform() {
+        clampPan();
         if (mapViewport) {
-            mapViewport.setAttribute('transform', `translate(${translateX}, ${translateY}) scale(${scale})`);
+            mapViewport.setAttribute(
+                'transform',
+                `translate(${500 + translateX}, ${300 + translateY}) scale(${scale}) translate(-500, -300)`
+            );
+        }
+    }
+
+    function setLiveMapMode(isLive) {
+        if (vectorMapView) vectorMapView.classList.toggle('hidden', isLive);
+        if (liveMapView) liveMapView.classList.toggle('hidden', !isLive);
+        if (zoomInBtn) zoomInBtn.classList.toggle('hidden', isLive);
+        if (zoomOutBtn) zoomOutBtn.classList.toggle('hidden', isLive);
+        if (mapHqBadge) mapHqBadge.classList.toggle('hidden', isLive);
+
+        if (btnVectorMap) {
+            btnVectorMap.classList.toggle('bg-gold', !isLive);
+            btnVectorMap.classList.toggle('!text-black', !isLive);
+            btnVectorMap.classList.toggle('border-gold', !isLive);
+            btnVectorMap.setAttribute('aria-pressed', String(!isLive));
+        }
+        if (btnLiveMap) {
+            btnLiveMap.classList.toggle('bg-gold', isLive);
+            btnLiveMap.classList.toggle('!text-black', isLive);
+            btnLiveMap.classList.toggle('border-gold', isLive);
+            btnLiveMap.setAttribute('aria-pressed', String(isLive));
         }
     }
 
     if (btnVectorMap && btnLiveMap) {
         btnVectorMap.addEventListener('click', () => {
-            vectorMapView.classList.remove('hidden');
-            liveMapView.classList.add('hidden');
-            btnVectorMap.classList.add('bg-gold', '!text-black', 'border-gold');
-            btnLiveMap.classList.remove('bg-gold', '!text-black', 'border-gold');
+            setLiveMapMode(false);
         });
 
         btnLiveMap.addEventListener('click', () => {
             if (osmIframe && !osmIframe.getAttribute('src') && osmIframe.dataset.src) {
                 osmIframe.setAttribute('src', osmIframe.dataset.src);
             }
-            vectorMapView.classList.add('hidden');
-            liveMapView.classList.remove('hidden');
-            btnLiveMap.classList.add('bg-gold', '!text-black', 'border-gold');
-            btnVectorMap.classList.remove('bg-gold', '!text-black', 'border-gold');
+            setLiveMapMode(true);
         });
     }
 
@@ -271,17 +320,59 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function updateFullscreenButton() {
+        if (!fullscreenBtn) return;
+        const isFullscreen = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        const label = fullscreenBtn.querySelector('span') || fullscreenBtn;
+        label.textContent = isFullscreen ? 'Exit Fullscreen' : 'Fullscreen';
+        fullscreenBtn.setAttribute('aria-pressed', String(isFullscreen));
+    }
+
     if (fullscreenBtn && mapParent) {
         fullscreenBtn.addEventListener('click', () => {
-            if (!document.fullscreenElement) {
-                if (mapParent.requestFullscreen) {
-                    mapParent.requestFullscreen();
-                } else if (mapParent.webkitRequestFullscreen) {
-                    mapParent.webkitRequestFullscreen();
-                }
-            } else if (document.exitFullscreen) {
-                document.exitFullscreen();
+            const isFullscreen = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+            if (!isFullscreen) {
+                const enter = mapParent.requestFullscreen
+                    ? mapParent.requestFullscreen()
+                    : (mapParent.webkitRequestFullscreen ? mapParent.webkitRequestFullscreen() : null);
+                Promise.resolve(enter).catch((err) => {
+                    console.warn('Fullscreen toggle failed:', err);
+                });
+            } else {
+                const exit = document.exitFullscreen
+                    ? document.exitFullscreen()
+                    : (document.webkitExitFullscreen ? document.webkitExitFullscreen() : null);
+                Promise.resolve(exit).catch((err) => {
+                    console.warn('Fullscreen toggle failed:', err);
+                });
             }
         });
+
+        document.addEventListener('fullscreenchange', updateFullscreenButton);
+        document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
     }
+
+    /* --- 4. TESTIMONIAL AVATAR FALLBACK --- */
+    const avatarFallbackSrc =
+        'data:image/svg+xml,' +
+        encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
+                '<circle cx="50" cy="50" r="50" fill="#222222"/>' +
+                '<circle cx="50" cy="40" r="20" fill="#f5c518"/>' +
+                '<path d="M20 85 C20 65, 80 65, 80 85" fill="#f5c518"/>' +
+            '</svg>'
+        );
+
+    function applyAvatarFallback(img) {
+        if (img.dataset && img.dataset.fallbackApplied) return;
+        if (img.dataset) img.dataset.fallbackApplied = 'true';
+        img.src = avatarFallbackSrc;
+    }
+
+    document.querySelectorAll('.testimonial-avatar').forEach((img) => {
+        img.addEventListener('error', () => applyAvatarFallback(img));
+        if (img.complete && img.naturalWidth === 0) {
+            applyAvatarFallback(img);
+        }
+    });
 });

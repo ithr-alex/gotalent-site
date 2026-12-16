@@ -96,9 +96,9 @@
     }
     </script>
 
-    <link rel="stylesheet" href="tailwind.min.css?v=1.3">
+    <link rel="stylesheet" href="tailwind.min.css?v=1.4">
     <link rel="stylesheet" href="style.css?v=1.3">
-    <script src="script.js?v=1.3" defer></script>
+    <script src="script.js?v=1.4" defer></script>
 </head>
 <body class="min-h-screen flex flex-col justify-between antialiased">
 
@@ -326,6 +326,79 @@
                         </div>
                     </div>
                 </article>
+            </div>
+        </section>
+
+        <section id="inquiry" class="mb-24">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                <div class="lg:col-span-6 text-center lg:text-left space-y-4">
+                    <h2 class="text-4xl sm:text-5xl font-black tracking-tight text-white leading-tight">
+                        Let's build a stronger team
+                    </h2>
+                    <p class="text-base sm:text-lg text-gray-400 max-w-md mx-auto lg:mx-0 leading-relaxed">
+                        Tell us what you need and we'll figure out the rest
+                    </p>
+                </div>
+
+                <div class="lg:col-span-6">
+                    <div class="bg-dark-800 border border-dark-600 rounded-2xl p-6 sm:p-8 shadow-2xl">
+                        <form id="inquiry-form" action="https://formspree.io/f/mrerwvrk" method="POST" novalidate class="space-y-5">
+                            <input type="hidden" name="_subject" value="New hiring inquiry — GoTalent.agency">
+                            <input type="text" name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+                            <div>
+                                <label for="inquiry-company" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
+                                    Company Name
+                                </label>
+                                <input id="inquiry-company" name="company_name" type="text" required autocomplete="organization" maxlength="120" class="w-full px-4 py-3 rounded-lg bg-dark-900 border border-dark-600 text-white placeholder-gray-400 text-sm focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/30 transition-colors">
+                            </div>
+
+                            <div>
+                                <label for="inquiry-website" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
+                                    Company Website
+                                </label>
+                                <input id="inquiry-website" name="company_website" type="text" inputmode="url" autocomplete="url" maxlength="200" placeholder="https://company.com" class="w-full px-4 py-3 rounded-lg bg-dark-900 border border-dark-600 text-white placeholder-gray-400 text-sm focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/30 transition-colors">
+                            </div>
+
+                            <div>
+                                <label for="inquiry-contact" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
+                                    Contact Info
+                                </label>
+                                <input id="inquiry-contact" name="contact_info" type="text" required maxlength="160" placeholder="Email, Telegram, or LinkedIn" class="w-full px-4 py-3 rounded-lg bg-dark-900 border border-dark-600 text-white placeholder-gray-400 text-sm focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/30 transition-colors">
+                            </div>
+
+                            <div>
+                                <label for="inquiry-request" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
+                                    Your Request
+                                </label>
+                                <textarea id="inquiry-request" name="message" rows="4" required maxlength="2000" placeholder="Briefly describe your needs" class="w-full px-4 py-3 rounded-lg bg-dark-900 border border-dark-600 text-white placeholder-gray-400 text-sm focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/30 transition-colors resize-y"></textarea>
+                            </div>
+
+                            <label for="inquiry-consent" class="flex items-start gap-3 cursor-pointer text-xs text-gray-400">
+                                <input id="inquiry-consent" name="consent" type="checkbox" required class="mt-0.5 w-4 h-4 rounded border-dark-600 bg-dark-900 accent-gold focus:ring-2 focus:ring-gold shrink-0">
+                                <span>
+                                    You agree to our <a href="privacy.html" class="text-white underline hover:text-gold transition-colors">privacy policy</a>
+                                </span>
+                            </label>
+
+                            <div id="inquiry-status" role="status" aria-live="polite" class="hidden text-sm rounded-lg p-3.5 border"></div>
+
+                            <button id="inquiry-submit" type="submit" class="w-full py-3.5 px-6 rounded-lg bg-gold text-black font-extrabold text-sm hover:bg-gold-hover transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
+                                <span>Submit</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                                </svg>
+                            </button>
+
+                            <p class="flex items-center justify-center gap-1.5 text-xs text-gray-400 pt-1">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                <span>We typically respond within 24 hours</span>
+                            </p>
+                        </form>
+                    </div>
+                </div>
             </div>
         </section>
 

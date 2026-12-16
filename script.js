@@ -375,4 +375,144 @@ document.addEventListener('DOMContentLoaded', () => {
             applyAvatarFallback(img);
         }
     });
+
+    /* --- 5. INQUIRY FORM SUBMISSION --- */
+    const inquiryForm = document.getElementById('inquiry-form');
+    const inquirySubmit = document.getElementById('inquiry-submit');
+    const inquiryStatus = document.getElementById('inquiry-status');
+    const inquiryCompany = document.getElementById('inquiry-company');
+    const inquiryWebsite = document.getElementById('inquiry-website');
+    const inquiryContact = document.getElementById('inquiry-contact');
+    const inquiryRequest = document.getElementById('inquiry-request');
+    const inquiryConsent = document.getElementById('inquiry-consent');
+
+    function setInquiryStatus(type, message, mailtoUrl) {
+        if (!inquiryStatus) return;
+        inquiryStatus.classList.remove(
+            'hidden',
+            'border-red-500/40',
+            'bg-red-500/10',
+            'text-red-200',
+            'border-emerald-500/40',
+            'bg-emerald-500/10',
+            'text-emerald-200'
+        );
+        if (type === 'error') {
+            inquiryStatus.classList.add('border-red-500/40', 'bg-red-500/10', 'text-red-200');
+        } else {
+            inquiryStatus.classList.add('border-emerald-500/40', 'bg-emerald-500/10', 'text-emerald-200');
+        }
+
+        inquiryStatus.textContent = message;
+        if (mailtoUrl) {
+            const space = document.createTextNode(' ');
+            const fallbackLink = document.createElement('a');
+            fallbackLink.setAttribute('href', mailtoUrl);
+            fallbackLink.className = 'underline font-semibold text-gold hover:text-gold-hover';
+            fallbackLink.textContent = 'Send via email instead';
+            inquiryStatus.appendChild(space);
+            inquiryStatus.appendChild(fallbackLink);
+        }
+    }
+
+    function buildMailtoUrl(payload) {
+        const subject = encodeURIComponent(`Hiring inquiry from ${payload.company_name}`);
+        const lines = [
+            `Company Name: ${payload.company_name}`,
+            `Company Website: ${payload.company_website || 'Not provided'}`,
+            `Contact Info: ${payload.contact_info}`,
+            '',
+            'Request:',
+            payload.message,
+        ];
+        const body = encodeURIComponent(lines.join('\n'));
+        return `mailto:info@gotalent.agency?subject=${subject}&body=${body}`;
+    }
+
+    if (inquiryForm && inquirySubmit) {
+        const submitLabel = inquirySubmit.querySelector('span') || inquirySubmit;
+        const subjectInput = inquiryForm.querySelector('input[name="_subject"]');
+        const gotchaInput = inquiryForm.querySelector('input[name="_gotcha"]');
+
+        inquiryForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const companyName = inquiryCompany ? inquiryCompany.value.trim() : '';
+            const companyWebsite = inquiryWebsite ? inquiryWebsite.value.trim() : '';
+            const contactInfo = inquiryContact ? inquiryContact.value.trim() : '';
+            const message = inquiryRequest ? inquiryRequest.value.trim() : '';
+
+            if (!companyName) {
+                setInquiryStatus('error', 'Please enter your company name.');
+                if (inquiryCompany) inquiryCompany.focus();
+                return;
+            }
+            if (!contactInfo) {
+                setInquiryStatus('error', 'Please provide your email, Telegram, or LinkedIn.');
+                if (inquiryContact) inquiryContact.focus();
+                return;
+            }
+            if (!message) {
+                setInquiryStatus('error', 'Please briefly describe your hiring or advisory needs.');
+                if (inquiryRequest) inquiryRequest.focus();
+                return;
+            }
+            if (inquiryConsent && !inquiryConsent.checked) {
+                setInquiryStatus('error', 'Please agree to the privacy policy before submitting.');
+                inquiryConsent.focus();
+                return;
+            }
+
+            if (gotchaInput && gotchaInput.value.trim() !== '') {
+                setInquiryStatus('success', 'Thanks — your request has been sent. We typically respond within 24 hours.');
+                inquiryForm.reset();
+                return;
+            }
+
+            const action = inquiryForm.getAttribute('action') || '';
+            const payload = {
+                company_name: companyName,
+                company_website: companyWebsite,
+                contact_info: contactInfo,
+                message,
+                _subject: subjectInput ? subjectInput.value : 'New hiring inquiry — GoTalent.agency',
+            };
+            if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactInfo)) {
+                payload.email = contactInfo;
+            }
+
+            inquirySubmit.disabled = true;
+            submitLabel.textContent = 'Sending...';
+
+            try {
+                const res = await fetch(action, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                    },
+                    body: JSON.stringify(payload),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || data.ok === false) {
+                    const errMsg = Array.isArray(data.errors)
+                        ? data.errors.map((err) => err.message).filter(Boolean).join(', ')
+                        : '';
+                    throw new Error(errMsg || data.error || `HTTP ${res.status}`);
+                }
+                setInquiryStatus('success', 'Thanks — your request has been sent. We typically respond within 24 hours.');
+                inquiryForm.reset();
+            } catch (err) {
+                console.warn('Inquiry form submission failed:', err);
+                setInquiryStatus(
+                    'error',
+                    'Could not send right now. Please try again or email us directly:',
+                    buildMailtoUrl(payload)
+                );
+            } finally {
+                inquirySubmit.disabled = false;
+                submitLabel.textContent = 'Submit';
+            }
+        });
+    }
 });

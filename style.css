@@ -70,6 +70,8 @@ section[id] {
             linear-gradient(180deg, rgba(8, 8, 8, 0.72) 0%, rgba(8, 8, 8, 0.56) 50%, rgba(8, 8, 8, 0.84) 100%),
             url('hero-bg.webp');
         background-position: center 62%;
+        min-height: calc(100vh - 6.25rem);
+        min-height: calc(100svh - 6.25rem);
     }
 }
 

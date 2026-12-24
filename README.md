@@ -11,7 +11,7 @@ Static website for [GoTalent.agency](https://gotalent.agency/), hosted via GitHu
 - `tailwind.config.js`, `tailwind.input.css`, `tailwind.min.css` — Tailwind CSS v3 configuration, source entry, and precompiled minified stylesheet
 - `fonts/` — Self-hosted Inter variable font subsets (`inter-latin.woff2`, `inter-latin-ext.woff2`)
 - `CNAME`, `robots.txt`, `sitemap.xml`, `site.webmanifest` — GitHub Pages domain, crawler, and web app manifest files
-- Static assets — Hero (`hero-bg.webp`), social preview (`og-preview.jpg`), service illustrations (`service-*.webp`), testimonial avatars (`avatar-*.jpg`), and favicons/app icons (`favicon.*`, `apple-touch-icon.png`, `icon-*.png`, `gotalent-logo.png`)
+- Static assets — Hero (`hero-bg.webp`), social preview (`og-preview.jpg`), testimonial avatars (`avatar-*.jpg`), and favicons/app icons (`favicon.*`, `apple-touch-icon.png`, `icon-*.png`, `gotalent-logo.png`)
 
 ## Local Development
 
